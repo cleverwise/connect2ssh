@@ -1,8 +1,8 @@
 #!/bin/bash
 
 : <<HEADER
-SSH(FS) BASH CONNECTOR v2.4 on 16 Sept 2026
-Copyright (c) 2017 by Jeremy O'Connell - Cyberweb Solutions, LLC @ www.cyberws.com
+SSH(FS) BASH CONNECTOR v2.6 on 7 Dec 2026
+Copyright (c) 2017 by Jeremy O'Connell
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
 
@@ -894,34 +894,26 @@ then
 	# Current account number
 	account_count=`$SQLITE_CMD $SQLITE_DB "select count(account_id) from accounts"`
 
-	# Set list compact to n
-	list_compact='n'
+	# Set list compact to n and list type to text
+	list_compact='y'
+	list_type="text"
+	
+	html_view='Accounts: ';
+	text_view='Accounts: ';
 
 	if test "$account_count" == "0"
 	then
-		echo "** No accounts **"
+		echo -n "** No accounts **"
 	else
-		# HTML or text list
-		read -e -p "What kind of list? Type html or text: " -i "text" list_type
-
-		# If list type isn't html set to text
-		if test "$list_type" != "html"
-		then
-			list_type="text"
+		
+		# Check for HTML flag
+		if [ "$2" == "html" ] || [ "$3" == "html" ] || [ "$4" == "html" ]; then
+			 list_type="html"
 		fi
-
-		# Compact or Expanded List and no notes
-		if test "$2" != "notes"
-		then
-			read -e -p "Compact List? [y/n]: " -i "y" list_compact
-		fi
-
-		# Set notice for view notes
-		if test "$list_type" == "html"
-		then
-			html_view="To view account notes rerun command and add space notes"
-		else
-			text_view="To view account notes rerun command and add space notes"
+		
+		# Check for non compact flag
+		if [ "$2" == "full" ] || [ "$3" == "full" ] || [ "$4" == "full" ]; then
+			 list_compact='n'
 		fi
 
 		# Get server list
@@ -960,10 +952,10 @@ then
 			
 			if test "$list_type" == "html"
 			then
-				html_view="$html_view$server_list_returns"$"$server_name (ID: $server_id)<br>---------------------------------------------------------<br>"
+				html_view="$html_view$server_list_returns"$"$server_name ($server_id)<br>---------------------------------------------------------<br>"
 			else
 				
-				text_view="$text_view$server_list_returns"$"$server_name (ID: $server_id) "
+				text_view="$text_view$server_list_returns"$"$server_name ($server_id) "
 			fi
 
 			# Get account list
@@ -993,10 +985,9 @@ then
 						then
 							html_view="$html_view‣ $username ($account_id) "
 						else
-							html_view="$html_view‣ $username (ID: $account_id)"
+							html_view="$html_view‣ $username ($account_id)"
 							# Add notes if requested
-							if test "$2" == "notes"
-							then
+							if [ "$2" == "notes" ] || [ "$3" == "notes" ] || [ "$4" == "notes" ]; then
 								html_view="$html_view [Notes] $account_notes"
 							fi
 							html_view="$html_view<br>"
@@ -1006,10 +997,9 @@ then
 						then
 							text_view="$text_view‣ $username ($account_id) "
 						else 
-							text_view="$text_view"$'\n'$"‣ $username (ID: $account_id)"
+							text_view="$text_view"$'\n'$"‣ $username ($account_id)"
 							# Add notes if requested
-							if test "$2" == "notes"
-							then
+							if [ "$2" == "notes" ] || [ "$3" == "notes" ] || [ "$4" == "notes" ]; then
 								text_view="$text_view [Notes] $account_notes"
 							fi
 							text_view="$text_view"
@@ -1037,9 +1027,9 @@ then
 		# Display results
 		if test "$list_type" == "html"
 		then
-			HTML_WRITEOUT "$html_view"
+			HTML_WRITEOUT "$html_view<br><br>Notes:<br>- In parentheses is the server or account ID<br>- Type full to see all details<br>- Type full notes to see notes<br>- Type html to view in html mode"
 		else
-			echo $'\n'$"$text_view"$'\n'
+			echo "$text_view"$'\n'$'\n'$"Notes:"$'\n'$"- In parentheses is the server or account ID"$'\n'$"- Type full to see all details"$'\n'$"- Type full notes to see notes"$'\n'$"- Type html to view in html mode"$'\n'
 		fi
 	fi
 
@@ -1590,8 +1580,7 @@ then
 
 	SCRIPT_NAME="${0##*/}"
 
-	#echo "Please enter a valid command.  To list commands enter:"$'\n'$'\n'$"$SCRIPT_NAME help"
-	echo "List commands by running: $SCRIPT_NAME help"
+	echo "Need help? $SCRIPT_NAME help"
 fi
 
 # Display footer
